@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Ticket de Caisse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Panneau de configuration */
+        .config-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .config-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .config-section h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .item-row input {
+            flex: 1;
+        }
+        
+        .item-row input:nth-child(2) {
+            max-width: 80px;
+        }
+        
+        .item-row input:nth-child(3) {
+            max-width: 100px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-remove {
+            background-color: #e74c3c;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .btn-remove:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-secondary {
+            background-color: #3498db;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* Ticket de caisse */
+        .receipt-container {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .receipt-paper {
+            width: 100%;
+            max-width: 320px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        /* Style réaliste pour le ticket */
+        .receipt {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            width: 100%;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #000;
+        }
+        
+        .store-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        
+        .store-info {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .receipt-date {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .receipt-items {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .item-name {
+            flex: 2;
+        }
+        
+        .item-qty {
+            flex: 0.5;
+            text-align: center;
+        }
+        
+        .item-price {
+            flex: 1;
+            text-align: right;
+        }
+        
+        .receipt-divider {
+            border-top: 1px dashed #000;
+            margin: 15px 0;
+        }
+        
+        .receipt-totals {
+            margin-bottom: 15px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .total-final {
+            font-weight: bold;
+            font-size: 16px;
+            border-top: 2px solid #000;
+            padding-top: 5px;
+            margin-top: 10px;
+        }
+        
+        .receipt-footer {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px dashed #000;
+        }
+        
+        .barcode {
+            text-align: center;
+            margin: 15px 0;
+            font-family: 'Libre Barcode 128', cursive;
+            font-size: 40px;
+        }
+        
+        .receipt-cut-line {
+            text-align: center;
+            margin-top: 10px;
+            color: #555;
+            font-size: 12px;
+            letter-spacing: 5px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .config-panel, .receipt-container {
+                width: 100%;
+            }
+        }
+        
+        /* Animation pour l'impression */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .receipt-paper, .receipt-paper * {
+                visibility: visible;
+            }
+            
+            .receipt-paper {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+                box-shadow: none;
+                margin: 0;
+                padding: 20px;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+        
+        .receipt-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .instructions {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 14px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-receipt"></i> Générateur de Ticket de Caisse</h1>
+            <p class="description">Générez un ticket de caisse réaliste de supermarché. Personnalisez les informations, ajoutez des articles et imprimez le ticket.</p>
+        </header>
+        
+        <div class="config-panel">
+            <div class="config-section">
+                <h3><i class="fas fa-store"></i> Informations du Magasin</h3>
+                <div class="form-group">
+                    <label for="storeName">Nom du Magasin</label>
+                    <input type="text" id="storeName" value="SUPERMARCHÉ AUCHAN">
+                </div>
+                <div class="form-group">
+                    <label for="storeAddress">Adresse</label>
+                    <input type="text" id="storeAddress" value="123 Avenue de la République, 75011 PARIS">
+                </div>
+                <div class="form-group">
+                    <label for="storePhone">Téléphone</label>
+                    <input type="text" id="storePhone" value="01 23 45 67 89">
+                </div>
+                <div class="form-group">
+                    <label for="cashier">Numéro de Caisse</label>
+                    <input type="text" id="cashier" value="CAISSE 05">
+                </div>
+            </div>
+            
+            <div class="config-section">
+                <h3><i class="fas fa-shopping-cart"></i> Articles du Ticket</h3>
+                <div id="itemsContainer">
+                    <!-- Les articles seront ajoutés dynamiquement ici -->
+                </div>
+                <button type="button" id="addItemBtn"><i class="fas fa-plus"></i> Ajouter un Article</button>
+            </div>
+            
+            <div class="config-section">
+                <h3><i class="fas fa-cog"></i> Options</h3>
+                <div class="form-group">
+                    <label for="paymentMethod">Moyen de Paiement</label>
+                    <select id="paymentMethod">
+                        <option value="CARTE BANCAIRE">CARTE BANCAIRE</option>
+                        <option value="ESPÈCES">ESPÈCES</option>
+                        <option value="CHÈQUE">CHÈQUE</option>
+                        <option value="TICKET RESTAURANT">TICKET RESTAURANT</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="receiptNumber">Numéro de Ticket</label>
+                    <input type="text" id="receiptNumber" value="0001542">
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button type="button" id="generateBtn"><i class="fas fa-sync-alt"></i> Générer le Ticket</button>
+                <button type="button" id="printBtn" class="btn-secondary"><i class="fas fa-print"></i> Imprimer</button>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> Instructions</h3>
+                <ul>
+                    <li>Modifiez les informations du magasin selon vos besoins</li>
+                    <li>Ajoutez ou supprimez des articles avec les boutons + et -</li>
+                    <li>Cliquez sur "Générer le Ticket" pour mettre à jour l'aperçu</li>
+                    <li>Cliquez sur "Imprimer" pour imprimer le ticket</li>
+                    <li>Pour un résultat optimal, utilisez du papier thermique ou du papier standard</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="receipt-container">
+            <div class="receipt-paper">
+                <div class="receipt" id="receipt">
+                    <!-- Le ticket sera généré ici -->
+                </div>
+                <div class="receipt-cut-line no-print">✄ - - - - - - - - - - - - - - - - - - - - ✄</div>
+            </div>
+            
+            <div class="receipt-controls no-print">
+                <button type="button" id="randomBtn" class="btn-secondary"><i class="fas fa-random"></i> Ticket Aléatoire</button>
+                <button type="button" id="clearBtn" class="btn-remove"><i class="fas fa-trash"></i> Tout Effacer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données initiales pour les articles
+        const initialItems = [
+            { name: "LAIT ENTIER 1L", qty: 2, price: 1.20 },
+            { name: "PAIN COMPLET", qty: 1, price: 2.50 },
+            { name: "OEUF BIO x6", qty: 1, price: 3.40 },
+            { name: "POMMES GOLDEN", qty: 1.5, price: 4.20 },
+            { name: "YAOURT NATURE x4", qty: 1, price: 2.10 },
+            { name: "CAFÉ MOULU 250G", qty: 1, price: 5.30 },
+            { name: "JUS D'ORANGE 1L", qty: 1, price: 2.80 }
+        ];
+
+        // Éléments DOM
+        const itemsContainer = document.getElementById('itemsContainer');
+        const addItemBtn = document.getElementById('addItemBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const printBtn = document.getElementById('printBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const receipt = document.getElementById('receipt');
+
+        // Variables d'état
+        let items = [...initialItems];
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            renderItemInputs();
+            generateReceipt();
+        });
+
+        // Générer un ticket aléatoire
+        randomBtn.addEventListener('click', function() {
+            const storeNames = ["SUPERMARCHÉ MARTIN", "HYPERMARCHÉ LECLERC", "CARREFOUR CITY", "MONOPRIX", "AUCHAN"];
+            const storeAddresses = [
+                "123 Avenue de la République, 75011 PARIS",
+                "45 Rue du Commerce, 69002 LYON",
+                "8 Boulevard de Strasbourg, 31000 TOULOUSE",
+                "22 Place Bellecour, 69002 LYON",
+                "5 Rue de la Paix, 44000 NANTES"
+            ];
+            
+            // Mettre à jour les informations du magasin
+            document.getElementById('storeName').value = storeNames[Math.floor(Math.random() * storeNames.length)];
+            document.getElementById('storeAddress').value = storeAddresses[Math.floor(Math.random() * storeAddresses.length)];
+            document.getElementById('storePhone').value = `0${Math.floor(Math.random() * 9)} ${Math.floor(Math.random() * 99)} ${Math.floor(Math.random() * 99)} ${Math.floor(Math.random() * 99)} ${Math.floor(Math.random() * 99)}`;
+            document.getElementById('cashier').value = `CAISSE ${String(Math.floor(Math.random() * 10) + 1).padStart(2, '0')}`;
+            document.getElementById('receiptNumber').value = String(Math.floor(Math.random() * 10000)).padStart(7, '0');
+            
+            // Générer des articles aléatoires
+            const productNames = [
+                "LAIT ENTIER 1L", "PAIN COMPLET", "OEUF BIO x6", "POMMES GOLDEN", 
+                "YAOURT NATURE x4", "CAFÉ MOULU 250G", "JUS D'ORANGE 1L", "PÂTES SPAGHETTI 500G",
+                "RIZ BASMATI 1KG", "THON EN BOÎTE", "SAUMON FUMÉ 200G", "FROMAGE EMMENTAL",
+                "BEURRE DOUX 250G", "CONFITURE FRAISES", "BISCUITS CHOCOLAT", "EAU MINÉRALE 1,5L",
+                "SODA COLA 1L", "VIANDE HACHÉE 500G", "POULET FERMIER", "LEGUMES SURGELÉS"
+            ];
+            
+            const numItems = Math.floor(Math.random() * 8) + 4; // Entre 4 et 11 articles
+            items = [];
+            
+            for (let i = 0; i < numItems; i++) {
+                const randomProduct = productNames[Math.floor(Math.random() * productNames.length)];
+                const randomQty = Math.random() > 0.7 ? Math.random() * 2 + 0.5 : Math.floor(Math.random() * 3) + 1;
+                const randomPrice = parseFloat((Math.random() * 8 + 0.5).toFixed(2));
+                
+                items.push({
+                    name: randomProduct,
+                    qty: randomQty,
+                    price: randomPrice
+                });
+            }
+            
+            renderItemInputs();
+            generateReceipt();
+        });
+
+        // Effacer tout
+        clearBtn.addEventListener('click', function() {
+            items = [];
+            renderItemInputs();
+            generateReceipt();
+        });
+
+        // Ajouter un article
+        addItemBtn.addEventListener('click', function() {
+            items.push({ name: "NOUVEL ARTICLE", qty: 1, price: 1.00 });
+            renderItemInputs();
+        });
+
+        // Générer le ticket
+        generateBtn.addEventListener('click', generateReceipt);
+
+        // Imprimer le ticket
+        printBtn.addEventListener('click', function() {
+            window.print();
+        });
+
+        // Rendre les champs d'entrée des articles
+        function renderItemInputs() {
+            itemsContainer.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const itemRow = document.createElement('div');
+                itemRow.className = 'item-row';
+                
+                itemRow.innerHTML = `
+                    <input type="text" class="item-name" value="${item.name}" data-index="${index}">
+                    <input type="number" class="item-qty" value="${item.qty}" step="0.1" min="0.1" data-index="${index}">
+                    <input type="number" class="item-price" value="${item.price.toFixed(2)}" step="0.01" min="0.01" data-index="${index}">
+                    <button type="button" class="btn-remove remove-item" data-index="${index}"><i class="fas fa-minus"></i></button>
+                `;
+                
+                itemsContainer.appendChild(itemRow);
+            });
+            
+            // Ajouter des écouteurs d'événements pour les champs d'entrée
+            document.querySelectorAll('.item-name, .item-qty, .item-price').forEach(input => {
+                input.addEventListener('input', function() {
+                    const index = parseInt(this.dataset.index);
+                    const field = this.classList.contains('item-name') ? 'name' : 
+                                 this.classList.contains('item-qty') ? 'qty' : 'price';
+                    
+                    if (field === 'qty' || field === 'price') {
+                        items[index][field] = parseFloat(this.value) || 0;
+                    } else {
+                        items[index][field] = this.value;
+                    }
+                });
+            });
+            
+            // Ajouter des écouteurs d'événements pour les boutons de suppression
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    items.splice(index, 1);
+                    renderItemInputs();
+                });
+            });
+        }
+
+        // Générer le ticket de caisse
+        function generateReceipt() {
+            // Récupérer les valeurs des champs
+            const storeName = document.getElementById('storeName').value;
+            const storeAddress = document.getElementById('storeAddress').value;
+            const storePhone = document.getElementById('storePhone').value;
+            const cashier = document.getElementById('cashier').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const receiptNumber = document.getElementById('receiptNumber').value;
+            
+            // Calculer les totaux
+            let subtotal = 0;
+            items.forEach(item => {
+                subtotal += item.qty * item.price;
+            });
+            
+            const taxRate = 0.055; // TVA à 5.5%
+            const tax = subtotal * taxRate;
+            const total = subtotal + tax;
+            
+            // Date et heure actuelles
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('fr-FR');
+            const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            
+            // Générer le contenu du ticket
+            let receiptHTML = `
+                <div class="receipt-header">
+                    <div class="store-name">${storeName}</div>
+                    <div class="store-info">${storeAddress}</div>
+                    <div class="store-info">Tél: ${storePhone}</div>
+                </div>
+                
+                <div class="receipt-date">
+                    ${dateStr} ${timeStr}<br>
+                    ${cashier} - TICKET ${receiptNumber}
+                </div>
+                
+                <div class="receipt-items">
+            `;
+            
+            // Ajouter les articles
+            items.forEach(item => {
+                const itemTotal = item.qty * item.price;
+                receiptHTML += `
+                    <div class="receipt-item">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-qty">${item.qty.toFixed(2)}</div>
+                        <div class="item-price">${itemTotal.toFixed(2)}€</div>
+                    </div>
+                    <div class="receipt-item" style="font-size: 12px; margin-bottom: 12px;">
+                        <div>${item.price.toFixed(2)}€ l'unité</div>
+                    </div>
+                `;
+            });
+            
+            // Ajouter les totaux
+            receiptHTML += `
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-totals">
+                    <div class="total-row">
+                        <div>SOUS-TOTAL</div>
+                        <div>${subtotal.toFixed(2)}€</div>
+                    </div>
+                    <div class="total-row">
+                        <div>TVA (5.5%)</div>
+                        <div>${tax.toFixed(2)}€</div>
+                    </div>
+                    <div class="total-row total-final">
+                        <div>TOTAL</div>
+                        <div>${total.toFixed(2)}€</div>
+                    </div>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="payment-method">
+                    <div class="total-row">
+                        <div>MOYEN DE PAIEMENT</div>
+                        <div>${paymentMethod}</div>
+                    </div>
+                    <div class="total-row total-final">
+                        <div>MONTANT PAYÉ</div>
+                        <div>${total.toFixed(2)}€</div>
+                    </div>
+                </div>
+                
+                <div class="barcode">${receiptNumber.padStart(10, '0')}</div>
+                
+                <div class="receipt-footer">
+                    <div>MERCI DE VOTRE VISITE !</div>
+                    <div>À REVOIR ET BONNE JOURNÉE</div>
+                    <div>N° SIRET: 123 456 789 00012</div>
+                    <div>TVA FR 12 345 678 901</div>
+                    <div>www.auchan.fr</div>
+                </div>
+            `;
+            
+            receipt.innerHTML = receiptHTML;
+        }
+    </script>
+</body>
+</html>
